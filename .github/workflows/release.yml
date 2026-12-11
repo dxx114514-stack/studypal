@@ -56,6 +56,8 @@ jobs:
   android:
     name: Android APK
     runs-on: ubuntu-latest
+    env:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
     steps:
       - uses: actions/checkout@v7
 
@@ -100,16 +102,65 @@ jobs:
           path.write_text(xml.replace('</manifest>', lines + '</manifest>'), encoding='utf-8')
           PY
 
-      - name: Assemble debug APK
+      - name: Configure release signing
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path('android/app/build.gradle')
+          text = path.read_text(encoding='utf-8')
+          anchor = "    buildTypes {\n        release {\n            minifyEnabled false"
+          block = '''    signingConfigs {
+              release {
+                  if (System.getenv("ANDROID_KEYSTORE_PATH")) {
+                      storeFile file(System.getenv("ANDROID_KEYSTORE_PATH"))
+                      storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                      keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+                  }
+              }
+          }
+          buildTypes {
+              release {
+                  if (System.getenv("ANDROID_KEYSTORE_PATH")) {
+                      signingConfig signingConfigs.release
+                  }
+                  minifyEnabled false'''
+          if anchor not in text:
+              raise SystemExit('build.gradle 结构与预期不符，无法注入签名配置')
+          path.write_text(text.replace(anchor, block, 1), encoding='utf-8')
+          PY
+
+      - name: Decode signing keystore
+        if: env.ANDROID_KEYSTORE_BASE64 != ''
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > android/app/studypal-release.jks
+          ls -l android/app/studypal-release.jks
+
+      - name: Assemble APK
         working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          VERSION=$(node -p "require('../package.json').version")
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            export ANDROID_KEYSTORE_PATH=studypal-release.jks
+            ./gradlew assembleRelease --no-daemon
+            cp app/build/outputs/apk/release/app-release.apk "../dxxs-StudyPal-${VERSION}-android-release.apk"
+            echo "已生成签名版 APK"
+          else
+            echo "::warning::未配置 ANDROID_KEYSTORE_BASE64，本次输出 debug 签名 APK"
+            ./gradlew assembleDebug --no-daemon
+            cp app/build/outputs/apk/debug/app-debug.apk "../dxxs-StudyPal-${VERSION}-android-debug.apk"
+          fi
 
       - uses: actions/upload-artifact@v7
         with:
           name: android-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: dxxs-StudyPal-*-android-*.apk
           if-no-files-found: error
 
   ios:
