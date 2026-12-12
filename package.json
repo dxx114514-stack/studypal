@@ -1,6 +1,6 @@
 {
   "name": "dxxs-studypal",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "dxx's StudyPal - 免费开源的全学科 AI 学习伴侣（Electron 桌面 + Capacitor 移动端）",
   "author": "dxx",
   "license": "MIT",
