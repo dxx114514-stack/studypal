@@ -129,6 +129,17 @@ jobs:
           if anchor not in text:
               raise SystemExit('build.gradle 结构与预期不符，无法注入签名配置')
           path.write_text(text.replace(anchor, block, 1), encoding='utf-8')
+
+          import json
+          import os
+          import re
+
+          version = json.loads(Path('package.json').read_text(encoding='utf-8'))['version']
+          build_number = int(os.environ.get('GITHUB_RUN_NUMBER', '1'))
+          synced = path.read_text(encoding='utf-8')
+          synced = re.sub(r'versionCode \d+', f'versionCode {build_number}', synced)
+          synced = re.sub(r'versionName "[^"]*"', f'versionName "{version}"', synced)
+          path.write_text(synced, encoding='utf-8')
           PY
 
       - name: Decode signing keystore
