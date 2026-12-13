@@ -33,6 +33,10 @@ export interface AppSettings {
   /** 是否允许经由 Electron 主进程转发请求（默认关闭，仅用户手动开启） */
   localProxyEnabled: boolean
   onboardingDone: boolean
+  /** 已接受的使用条款版本，为空表示尚未同意 */
+  eulaAcceptedVersion: string
+  /** 接受使用条款的时间（ISO 字符串） */
+  eulaAcceptedAt: string
   /** 复习间隔（天），可在设置中调整 */
   reviewIntervals: number[]
   /** 联网搜索配置（对话页手动开关时使用） */
@@ -47,6 +51,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   featureProviders: {},
   localProxyEnabled: false,
   onboardingDone: false,
+  eulaAcceptedVersion: '',
+  eulaAcceptedAt: '',
   reviewIntervals: [1, 3, 7, 14, 30],
   search: { provider: 'tavily', maxResults: 5 }
 }

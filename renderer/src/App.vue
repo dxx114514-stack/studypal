@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import AppShell from './components/AppShell.vue'
+import EulaGate from './components/EulaGate.vue'
 import { useSettingsStore } from './stores/settings'
 import { useProvidersStore } from './stores/providers'
 
@@ -17,4 +18,5 @@ onMounted(async () => {
   <AppShell>
     <RouterView />
   </AppShell>
+  <EulaGate />
 </template>

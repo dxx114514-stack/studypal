@@ -6,6 +6,7 @@ import { PROVIDER_PRESETS } from '@core/ai/providerRegistry'
 import type { StudyStage } from '@core/types/curriculum'
 import { STUDY_STAGES, SUBJECTS } from '@core/types/curriculum'
 import type { ThemeMode } from '@core/types/settings'
+import { EULA_URL, EULA_VERSION } from '@core/legal/eula'
 import { TABLE_NAMES } from '@storage/schema'
 import { exportAll, importAll } from '@storage/backup'
 import { storageDriver } from '@storage/index'
@@ -25,6 +26,18 @@ const intervalsText = ref('')
 const busy = ref(false)
 
 const desktop = isElectron()
+const eulaStatus = computed(() => {
+  const accepted = settingsStore.settings.eulaAcceptedVersion
+  if (!accepted) return '尚未同意使用条款'
+  const at = settingsStore.settings.eulaAcceptedAt
+  const when = at ? new Date(at).toLocaleString() : ''
+  return `已同意 v${accepted}${when ? ` · ${when}` : ''}`
+})
+
+async function openEula(): Promise<void> {
+  const platform = await getPlatform()
+  await platform.openExternal(EULA_URL)
+}
 const platformKind = computed(() => {
   if (window.studypal) return 'Electron 桌面端'
   if (window.Capacitor?.isNativePlatform?.()) return '移动端（Capacitor）'
@@ -347,6 +360,10 @@ async function clearAll(): Promise<void> {
         dxx's StudyPal 0.1.0 · MIT License · 永久免费、无广告、无强制登录。<br />
         覆盖数学、语文、英语、物理、化学、生物、历史、政治、地理与通用学科。
       </p>
+      <p class="hint">使用条款 v{{ EULA_VERSION }} · {{ eulaStatus }}</p>
+      <div class="row">
+        <button class="btn sm ghost" type="button" @click="openEula">查看完整使用条款</button>
+      </div>
     </section>
   </div>
 </template>
