@@ -14,6 +14,8 @@ export interface WritingPromptOptions {
   essay: string
   /** 自定义评分标准，可选 */
   rubric?: string
+  /** 正文是否以图片形式提供 */
+  hasImage?: boolean
 }
 
 const ZH_RULES = [
@@ -53,12 +55,22 @@ export function buildWritingPrompt(options: WritingPromptOptions): BuiltPrompt {
     '批改时不要虚构原文中不存在的问题；若某一维度表现良好，请明确肯定。'
   ].join('\n')
 
+  const imageHint = options.hasImage
+    ? '学生正文在上传的图片中，请先逐字识别图片里的作文（保留分段与标点），再按上述结构批改；不要编造未识别到的句子。'
+    : ''
+
+  const essayBlock = options.essay.trim()
+    ? ['学生正文：', options.essay.trim()]
+    : options.hasImage
+      ? []
+      : ['学生正文：（未提供）']
+
   const user = [
     `写作语言：${options.language === 'zh' ? '中文' : 'English'}`,
     options.topic.trim() ? `题目 / 要求：\n${options.topic.trim()}` : '',
     options.rubric?.trim() ? `评分标准：\n${options.rubric.trim()}` : '',
-    '学生正文：',
-    options.essay.trim()
+    imageHint,
+    ...essayBlock
   ]
     .filter(Boolean)
     .join('\n\n')

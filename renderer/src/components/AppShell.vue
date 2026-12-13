@@ -14,6 +14,7 @@ const navItems = [
   { path: '/qa', label: '答疑', icon: 'M4 8h3l2-2h6l2 2h3v11H4zM12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z' },
   { path: '/chat', label: '对话', icon: 'M4 5h16v11H9l-5 4z' },
   { path: '/writing', label: '批改', icon: 'M5 19h4L20 8l-4-4L5 15zM14 6l4 4' },
+  { path: '/homework', label: '作业', icon: 'M7 3h7l4 4v14H7zM14 3v4h4M9 12h6M9 16h4' },
   { path: '/mindmap', label: '导图', icon: 'M4 5h6v4H4zM14 3h6v4h-6zM14 15h6v4h-6zM10 7h4M13 5v11h1' },
   { path: '/cards', label: '卡片', icon: 'M6 3h12v18H6zM9 8h6M9 12h6M9 16h4' },
   { path: '/words', label: '单词', icon: 'M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14' },

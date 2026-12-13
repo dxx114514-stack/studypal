@@ -1,17 +1,20 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { buildWritingPrompt, type WritingLanguage } from '@core/prompts/writing'
+import type { ImageInput } from '@core/types/chat'
 import { stripThinking } from '@core/utils/thinking'
 import { runFeature } from '../services/aiRuntime'
 import { useAiTask } from '../composables/useAiTask'
 import { useSettingsStore } from '../stores/settings'
 import MarkdownView from '../components/MarkdownView.vue'
+import ImagePicker from '../components/ImagePicker.vue'
 
 const settingsStore = useSettingsStore()
 const language = ref<WritingLanguage>('en')
 const topic = ref('')
 const rubric = ref('')
 const essay = ref('')
+const image = ref<ImageInput | null>(null)
 const showRubric = ref(false)
 const copied = ref(false)
 
@@ -24,7 +27,7 @@ const wordCount = computed(() => {
   return text.split(/\s+/).filter(Boolean).length
 })
 
-const canSubmit = computed(() => essay.value.trim().length > 0)
+const canSubmit = computed(() => essay.value.trim().length > 0 || !!image.value)
 
 async function copyOutput(): Promise<void> {
   if (!output.value) return
@@ -43,13 +46,15 @@ async function submit(): Promise<void> {
     subject: settingsStore.settings.subject,
     topic: topic.value,
     essay: essay.value,
-    rubric: rubric.value
+    rubric: rubric.value,
+    hasImage: !!image.value
   })
 
   await run(async ({ signal, onDelta }) => {
     await runFeature('writing', {
       systemPrompt: prompt.system,
       messages: [{ role: 'user', content: prompt.user }],
+      imageBytes: image.value ? [image.value] : undefined,
       signal,
       onDelta
     })
@@ -90,8 +95,9 @@ async function submit(): Promise<void> {
       </div>
 
       <div class="field">
-        <label for="essay">正文</label>
-        <textarea id="essay" v-model="essay" rows="14" placeholder="粘贴你的作文，批改会给出总分、分类问题与润色范文。" />
+        <label>正文（粘贴文字，或拍照后直接批改）</label>
+        <ImagePicker v-model="image" />
+        <textarea id="essay" v-model="essay" rows="12" placeholder="粘贴你的作文；如果只拍照，可留空。" />
       </div>
 
       <button class="btn sm ghost rubric-toggle" type="button" @click="showRubric = !showRubric">

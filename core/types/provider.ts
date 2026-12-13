@@ -3,17 +3,18 @@
  */
 export type ProviderProtocol = 'openai' | 'anthropic' | 'gemini'
 
-export type FeatureKey = 'qa' | 'writing' | 'mindmap' | 'cards' | 'chat'
+export type FeatureKey = 'qa' | 'writing' | 'homework' | 'mindmap' | 'cards' | 'chat'
 
 export const FEATURE_LABELS: Record<FeatureKey, string> = {
   qa: '拍照答疑',
   writing: '写作批改',
+  homework: '作业批改',
   mindmap: '笔记转导图',
   cards: '复习卡片',
   chat: 'AI 对话'
 }
 
-export const FEATURE_KEYS: FeatureKey[] = ['qa', 'writing', 'mindmap', 'cards', 'chat']
+export const FEATURE_KEYS: FeatureKey[] = ['qa', 'writing', 'homework', 'mindmap', 'cards', 'chat']
 
 /** API Key 在本地仅以密文或明文形式保存，绝不上传 */
 export type ProviderKeyStorage = 'none' | 'plain' | 'safe-storage'
