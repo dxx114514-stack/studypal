@@ -44,6 +44,7 @@ const total = computed(() => sheets.value.length)
 const finishedCount = computed(() => sheets.value.filter((item) => item.status === 'done').length)
 const currentSheet = computed<Sheet | undefined>(() => sheets.value[currentIndex.value])
 const allDone = computed(() => total.value > 0 && sheets.value.every((item) => item.status === 'done' || item.status === 'error'))
+const displayIndex = computed(() => Math.min(currentIndex.value + 1, total.value))
 
 const canStart = computed(
   () => totalInput.value >= 1 && (standardText.value.trim().length > 0 || !!standardImage.value)
@@ -102,7 +103,7 @@ function scoreLine(text: string): string {
 
 async function gradeCurrent(): Promise<void> {
   const sheet = currentSheet.value
-  if (!sheet || !canGrade.value || running.value) return
+  if (!sheet || !canGrade.value || running.value || allDone.value) return
 
   sheet.image = draftImage.value
   sheet.text = draftText.value.trim()
@@ -265,7 +266,7 @@ async function copySummary(): Promise<void> {
         <hr class="divider" />
 
         <div class="section-title">
-          <h3>录入第 {{ currentIndex + 1 }} / {{ total }} 份</h3>
+          <h3>录入第 {{ displayIndex }} / {{ total }} 份</h3>
           <span class="hint">已批改 {{ finishedCount }} / {{ total }}</span>
         </div>
 
@@ -281,7 +282,7 @@ async function copySummary(): Promise<void> {
         </div>
 
         <div class="row">
-          <button class="btn primary" type="button" :disabled="!canGrade || running" @click="gradeCurrent">
+          <button class="btn primary" type="button" :disabled="!canGrade || running || allDone" @click="gradeCurrent">
             <span v-if="running" class="spinner" />
             {{ running ? '批改中…' : '批改这一份' }}
           </button>
